@@ -1590,255 +1590,304 @@ html[data-theme="light"] .menu-toggle {
     </style>
 
     <script>
-      import "./scripts/i18n.js";
+      import "../scripts/i18n.js";
     </script>
-    
-<script>
-  const menuToggle = document.getElementById("menu-toggle");
-  const menuClose = document.getElementById("menu-close");
-  const sideMenu = document.getElementById("side-menu");
-  const menuOverlay = document.getElementById("menu-overlay");
 
-  // لا نشغّل أحداث القائمة إلا بعد التأكد من وجود عناصرها
-  if (menuToggle && menuClose && sideMenu && menuOverlay) {
-    function openSideMenu() {
-      sideMenu.classList.add("active");
-      menuOverlay.classList.add("active");
-      menuToggle.setAttribute("aria-expanded", "true");
-      sideMenu.setAttribute("aria-hidden", "false");
-    }
+    <script>
+      // القائمة الجانبية
+      const menuToggle = document.getElementById("menu-toggle");
+      const menuClose = document.getElementById("menu-close");
+      const sideMenu = document.getElementById("side-menu");
+      const menuOverlay = document.getElementById("menu-overlay");
 
-    function closeSideMenu() {
-      sideMenu.classList.remove("active");
-      menuOverlay.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
-      sideMenu.setAttribute("aria-hidden", "true");
-    }
+      if (menuToggle && menuClose && sideMenu && menuOverlay) {
+        const toggle = menuToggle as HTMLButtonElement;
+        const close = menuClose as HTMLButtonElement;
+        const menu = sideMenu as HTMLElement;
+        const overlay = menuOverlay as HTMLElement;
 
-    menuToggle.addEventListener("click", openSideMenu);
-    menuClose.addEventListener("click", closeSideMenu);
-    menuOverlay.addEventListener("click", closeSideMenu);
-
-    sideMenu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeSideMenu);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeSideMenu();
-    });
-  }
-</script>
-
-<script>
-  // إنشاء زر الوضع الفاتح والداكن
-  const themeButton = document.createElement("button");
-
-  themeButton.type = "button";
-  themeButton.className = "theme-toggle";
-  themeButton.setAttribute("aria-label", "تغيير مظهر الموقع");
-
-  // قراءة الوضع المحفوظ
-  const savedTheme = localStorage.getItem("site-theme") || "dark";
-
-  document.documentElement.dataset.theme = savedTheme;
-
-  function updateThemeButton() {
-    themeButton.textContent =
-      document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
-  }
-
-  updateThemeButton();
-
-  // وضع الزر بجوار قائمة اللغة
-  const header = document.querySelector(".header");
-  const languageMenu = header?.querySelector(".language-menu");
-  const logo = header?.querySelector(".logo");
-
-  if (languageMenu) {
-    languageMenu.insertAdjacentElement("afterend", themeButton);
-  } else if (logo) {
-    logo.insertAdjacentElement("afterend", themeButton);
-  }
-
-  // التبديل بين الوضعين
-  themeButton.addEventListener("click", () => {
-    const currentTheme = document.documentElement.dataset.theme;
-
-    const newTheme = currentTheme === "dark" ? "light" : "dark";
-
-    document.documentElement.dataset.theme = newTheme;
-
-    localStorage.setItem("site-theme", newTheme);
-
-    updateThemeButton();
-  });
-</script>
-
-
-<script>
-  const kitchenWindow = document.querySelector<HTMLElement>(".kitchen-carousel-window");
-  const kitchenTrack = document.querySelector<HTMLElement>(".kitchen-carousel-track");
-  const kitchenPrev = document.querySelector<HTMLButtonElement>(".kitchen-arrow-prev");
-  const kitchenNext = document.querySelector<HTMLButtonElement>(".kitchen-arrow-next");
-  const kitchenCaption = document.querySelector<HTMLElement>(".kitchen-caption");
-
-  if (kitchenWindow && kitchenTrack && kitchenPrev && kitchenNext) {
-    const originalSlides = Array.from(kitchenTrack.children) as HTMLElement[];
-
-    if (originalSlides.length > 1) {
-      const firstClone = originalSlides[0].cloneNode(true) as HTMLElement;
-      const lastClone = originalSlides[originalSlides.length - 1].cloneNode(true) as HTMLElement;
-
-      firstClone.setAttribute("aria-hidden", "true");
-      lastClone.setAttribute("aria-hidden", "true");
-
-      kitchenTrack.appendChild(firstClone);
-      kitchenTrack.insertBefore(lastClone, originalSlides[0]);
-
-      let currentSlide = 1;
-      let scrollTimer: ReturnType<typeof window.setTimeout> | undefined;
-
-      const allSlides = (): HTMLElement[] =>
-        Array.from(kitchenTrack.children) as HTMLElement[];
-
-      const updateCaption = (index: number): void => {
-        const realIndex = Math.max(
-          0,
-          Math.min(index - 1, originalSlides.length - 1)
-        );
-
-        const caption = originalSlides[realIndex]?.dataset.caption;
-
-        if (kitchenCaption && caption) {
-          kitchenCaption.textContent = caption;
+        function openSideMenu(): void {
+          menu.classList.add("active");
+          overlay.classList.add("active");
+          toggle.setAttribute("aria-expanded", "true");
+          menu.setAttribute("aria-hidden", "false");
         }
-      };
 
-      const centerSlide = (
-        index: number,
-        behavior: ScrollBehavior = "smooth"
-      ): void => {
-        const slide = allSlides()[index];
-        if (!slide) return;
+        function closeSideMenu(): void {
+          menu.classList.remove("active");
+          overlay.classList.remove("active");
+          toggle.setAttribute("aria-expanded", "false");
+          menu.setAttribute("aria-hidden", "true");
+        }
 
-        const left =
-          slide.offsetLeft -
-          (kitchenWindow.clientWidth - slide.clientWidth) / 2;
+        toggle.addEventListener("click", openSideMenu);
+        close.addEventListener("click", closeSideMenu);
+        overlay.addEventListener("click", closeSideMenu);
 
-        kitchenWindow.scrollTo({ left, behavior });
-      };
-
-      const goTo = (index: number): void => {
-        currentSlide = index;
-        updateCaption(currentSlide);
-        centerSlide(currentSlide);
-      };
-
-      kitchenPrev.addEventListener("click", () => {
-        goTo(currentSlide - 1);
-      });
-
-      kitchenNext.addEventListener("click", () => {
-        goTo(currentSlide + 1);
-      });
-
-      kitchenWindow.addEventListener("scroll", () => {
-        const slides = allSlides();
-        const center =
-          kitchenWindow.scrollLeft + kitchenWindow.clientWidth / 2;
-
-        let nearest = 0;
-        let distance = Infinity;
-
-        slides.forEach((slide: HTMLElement, index: number) => {
-          const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
-          const nextDistance = Math.abs(slideCenter - center);
-
-          if (nextDistance < distance) {
-            distance = nextDistance;
-            nearest = index;
-          }
+        menu.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
+          link.addEventListener("click", closeSideMenu);
         });
 
-        currentSlide = nearest;
-        updateCaption(currentSlide);
+        document.addEventListener("keydown", (event: KeyboardEvent) => {
+          if (event.key === "Escape") closeSideMenu();
+        });
+      }
+    </script>
 
-        if (nearest === 0 || nearest === slides.length - 1) {
-          if (scrollTimer !== undefined) clearTimeout(scrollTimer);
+    <script>
+      // زر الوضع الفاتح والداكن
+      const themeButton = document.createElement("button");
 
-          scrollTimer = window.setTimeout(() => {
-            const realIndex =
-              nearest === 0 ? originalSlides.length : 1;
+      themeButton.type = "button";
+      themeButton.className = "theme-toggle";
+      themeButton.setAttribute("aria-label", "تغيير مظهر الموقع");
 
-            currentSlide = realIndex;
-            centerSlide(realIndex, "auto");
-            updateCaption(realIndex);
-          }, 220);
-        }
-      }, { passive: true });
+      const savedTheme = localStorage.getItem("site-theme") || "dark";
+      document.documentElement.dataset.theme = savedTheme;
 
-      window.addEventListener("load", () => {
-        centerSlide(1, "auto");
-        updateCaption(1);
-      }, { once: true });
+      function updateThemeButton(): void {
+        themeButton.textContent =
+          document.documentElement.dataset.theme === "dark" ? "☀" : "☾";
+      }
 
-      requestAnimationFrame(() => {
-        centerSlide(1, "auto");
-        updateCaption(1);
+      updateThemeButton();
+
+      const header = document.querySelector<HTMLElement>(".header");
+      const languageMenu = header?.querySelector<HTMLElement>(".language-menu");
+      const logo = header?.querySelector<HTMLElement>(".logo");
+
+      if (languageMenu) {
+        languageMenu.insertAdjacentElement("afterend", themeButton);
+      } else if (logo) {
+        logo.insertAdjacentElement("afterend", themeButton);
+      }
+
+      themeButton.addEventListener("click", () => {
+        const currentTheme = document.documentElement.dataset.theme;
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+        document.documentElement.dataset.theme = newTheme;
+        localStorage.setItem("site-theme", newTheme);
+        updateThemeButton();
       });
-    }
-  }
-</script>
+    </script>
 
+    <script>
+      // معرض صور المطبخ
+      const kitchenWindow = document.querySelector<HTMLElement>(
+        ".kitchen-carousel-window"
+      );
+      const kitchenTrack = document.querySelector<HTMLElement>(
+        ".kitchen-carousel-track"
+      );
+      const kitchenPrev = document.querySelector<HTMLButtonElement>(
+        ".kitchen-arrow-prev"
+      );
+      const kitchenNext = document.querySelector<HTMLButtonElement>(
+        ".kitchen-arrow-next"
+      );
+      const kitchenCaption = document.querySelector<HTMLElement>(
+        ".kitchen-caption"
+      );
 
-<script>
-  // معرض صور البوفيهات: أزرار التنقل والتكبير عند الضغط
-  const buffetWindow = document.querySelector<HTMLElement>(".buffet-window");
-  const buffetPrev = document.querySelector<HTMLButtonElement>(".buffet-prev");
-  const buffetNext = document.querySelector<HTMLButtonElement>(".buffet-next");
-  const buffetLightbox = document.getElementById("buffet-lightbox");
-  const buffetLightboxImage = document.getElementById("buffet-lightbox-image") as HTMLImageElement | null;
-  const buffetLightboxClose = document.querySelector<HTMLButtonElement>(".buffet-lightbox-close");
+      if (kitchenWindow && kitchenTrack && kitchenPrev && kitchenNext) {
+        const originalSlides = Array.from(
+          kitchenTrack.children
+        ) as HTMLElement[];
 
-  function moveBuffetGallery(direction: number): void {
-    if (!buffetWindow) return;
+        if (originalSlides.length > 1) {
+          const firstOriginal = originalSlides[0];
+          const lastOriginal = originalSlides[originalSlides.length - 1];
 
-    const slide = buffetWindow.querySelector<HTMLElement>(".buffet-slide");
-    const amount = slide ? slide.getBoundingClientRect().width + 18 : 340;
+          if (firstOriginal && lastOriginal) {
+            const firstClone = firstOriginal.cloneNode(true) as HTMLElement;
+            const lastClone = lastOriginal.cloneNode(true) as HTMLElement;
 
-    buffetWindow.scrollBy({ left: direction * amount, behavior: "smooth" });
-  }
+            firstClone.setAttribute("aria-hidden", "true");
+            lastClone.setAttribute("aria-hidden", "true");
 
-  buffetPrev?.addEventListener("click", () => moveBuffetGallery(-1));
-  buffetNext?.addEventListener("click", () => moveBuffetGallery(1));
+            kitchenTrack.appendChild(firstClone);
+            kitchenTrack.insertBefore(lastClone, firstOriginal);
 
-  document.querySelectorAll<HTMLImageElement>(".buffet-slide img").forEach((img) => {
-    img.addEventListener("click", () => {
-      if (!buffetLightboxImage || !buffetLightbox) return;
+            let currentSlide = 1;
+            let scrollTimer: ReturnType<typeof window.setTimeout> | undefined;
 
-      buffetLightboxImage.src = img.src;
-      buffetLightboxImage.alt = img.alt;
-      buffetLightbox.classList.add("active");
-      buffetLightbox.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    });
-  });
+            const allSlides = (): HTMLElement[] =>
+              Array.from(kitchenTrack.children) as HTMLElement[];
 
-  function closeBuffetLightbox(): void {
-    buffetLightbox?.classList.remove("active");
-    buffetLightbox?.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  }
+            const updateCaption = (index: number): void => {
+              const realIndex = Math.max(
+                0,
+                Math.min(index - 1, originalSlides.length - 1)
+              );
+              const caption = originalSlides[realIndex]?.dataset.caption;
 
-  buffetLightboxClose?.addEventListener("click", closeBuffetLightbox);
-  buffetLightbox?.addEventListener("click", (event: MouseEvent) => {
-    if (event.target === buffetLightbox) closeBuffetLightbox();
-  });
+              if (kitchenCaption && caption) {
+                kitchenCaption.textContent = caption;
+              }
+            };
 
-  document.addEventListener("keydown", (event: KeyboardEvent) => {
-    if (event.key === "Escape") closeBuffetLightbox();
-  });
-</script>
+            const centerSlide = (
+              index: number,
+              behavior: ScrollBehavior = "smooth"
+            ): void => {
+              const slide = allSlides()[index];
+              if (!slide) return;
+
+              const left =
+                slide.offsetLeft -
+                (kitchenWindow.clientWidth - slide.clientWidth) / 2;
+
+              kitchenWindow.scrollTo({ left, behavior });
+            };
+
+            const goTo = (index: number): void => {
+              currentSlide = index;
+              updateCaption(currentSlide);
+              centerSlide(currentSlide);
+            };
+
+            kitchenPrev.addEventListener("click", () => {
+              goTo(currentSlide - 1);
+            });
+
+            kitchenNext.addEventListener("click", () => {
+              goTo(currentSlide + 1);
+            });
+
+            kitchenWindow.addEventListener(
+              "scroll",
+              () => {
+                const slides = allSlides();
+                const center =
+                  kitchenWindow.scrollLeft + kitchenWindow.clientWidth / 2;
+
+                let nearest = 0;
+                let distance = Infinity;
+
+                slides.forEach((slide: HTMLElement, index: number) => {
+                  const slideCenter =
+                    slide.offsetLeft + slide.clientWidth / 2;
+                  const nextDistance = Math.abs(slideCenter - center);
+
+                  if (nextDistance < distance) {
+                    distance = nextDistance;
+                    nearest = index;
+                  }
+                });
+
+                currentSlide = nearest;
+                updateCaption(currentSlide);
+
+                if (nearest === 0 || nearest === slides.length - 1) {
+                  if (scrollTimer !== undefined) {
+                    clearTimeout(scrollTimer);
+                  }
+
+                  scrollTimer = window.setTimeout(() => {
+                    const realIndex =
+                      nearest === 0 ? originalSlides.length : 1;
+
+                    currentSlide = realIndex;
+                    centerSlide(realIndex, "auto");
+                    updateCaption(realIndex);
+                  }, 220);
+                }
+              },
+              { passive: true }
+            );
+
+            window.addEventListener(
+              "load",
+              () => {
+                centerSlide(1, "auto");
+                updateCaption(1);
+              },
+              { once: true }
+            );
+
+            requestAnimationFrame(() => {
+              centerSlide(1, "auto");
+              updateCaption(1);
+            });
+          }
+        }
+      }
+    </script>
+
+    <script>
+      // معرض صور البوفيهات والتكبير
+      const buffetWindow = document.querySelector<HTMLElement>(".buffet-window");
+      const buffetPrev = document.querySelector<HTMLButtonElement>(".buffet-prev");
+      const buffetNext = document.querySelector<HTMLButtonElement>(".buffet-next");
+      const buffetLightbox = document.getElementById("buffet-lightbox");
+      const buffetLightboxImage = document.getElementById(
+        "buffet-lightbox-image"
+      ) as HTMLImageElement | null;
+      const buffetLightboxClose = document.querySelector<HTMLButtonElement>(
+        ".buffet-lightbox-close"
+      );
+
+      function moveBuffetGallery(direction: number): void {
+        if (!buffetWindow) return;
+
+        const slide = buffetWindow.querySelector<HTMLElement>(".buffet-slide");
+        const amount = slide
+          ? slide.getBoundingClientRect().width + 18
+          : 340;
+
+        buffetWindow.scrollBy({
+          left: direction * amount,
+          behavior: "smooth"
+        });
+      }
+
+      buffetPrev?.addEventListener("click", () => {
+        moveBuffetGallery(-1);
+      });
+
+      buffetNext?.addEventListener("click", () => {
+        moveBuffetGallery(1);
+      });
+
+      document
+        .querySelectorAll<HTMLImageElement>(".buffet-slide img")
+        .forEach((img: HTMLImageElement) => {
+          img.addEventListener("click", () => {
+            if (!buffetLightboxImage || !buffetLightbox) return;
+
+            buffetLightboxImage.src = img.src;
+            buffetLightboxImage.alt = img.alt;
+            buffetLightbox.classList.add("active");
+            buffetLightbox.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+          });
+        });
+
+      function closeBuffetLightbox(): void {
+        buffetLightbox?.classList.remove("active");
+        buffetLightbox?.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+
+      buffetLightboxClose?.addEventListener(
+        "click",
+        closeBuffetLightbox
+      );
+
+      buffetLightbox?.addEventListener("click", (event: MouseEvent) => {
+        if (event.target === buffetLightbox) {
+          closeBuffetLightbox();
+        }
+      });
+
+      document.addEventListener("keydown", (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          closeBuffetLightbox();
+        }
+      });
+    </script>
+
 
 </body>
 </html>
