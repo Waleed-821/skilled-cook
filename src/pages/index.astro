@@ -255,6 +255,36 @@
 
       </section>
 
+
+      <section class="buffet-gallery" id="buffet-gallery" aria-label="إبداعاتنا في عالم الإعاشة">
+        <div class="buffet-gallery-header">
+          <p class="eyebrow">من موائدنا</p>
+          <h2>إبداعاتنا في عالم الإعاشة</h2>
+          <p>تشكيلة من البوفيهات والأطباق والسلطات والعصائر التي نقدمها بعناية واحترافية.</p>
+        </div>
+
+        <div class="buffet-carousel">
+          <button class="buffet-arrow buffet-prev" type="button" aria-label="الصور السابقة">&#10094;</button>
+          <div class="buffet-window">
+            <div class="buffet-track">
+              <figure class="buffet-slide"><img src="/images/buffet-01.jpg" alt="بوفيه الوجبات الساخنة" loading="lazy"></figure>
+              <figure class="buffet-slide"><img src="/images/buffet-02.jpg" alt="السلطات والورقيات الطازجة" loading="lazy"></figure>
+              <figure class="buffet-slide"><img src="/images/buffet-03.jpg" alt="المخبوزات والمعجنات" loading="lazy"></figure>
+              <figure class="buffet-slide"><img src="/images/buffet-04.jpg" alt="الحلويات المتنوعة" loading="lazy"></figure>
+              <figure class="buffet-slide"><img src="/images/buffet-05.jpg" alt="العصائر والمشروبات الباردة" loading="lazy"></figure>
+              <figure class="buffet-slide"><img src="/images/buffet-06.jpg" alt="تجهيزات أطباق البوفيه" loading="lazy"></figure>
+            </div>
+          </div>
+          <button class="buffet-arrow buffet-next" type="button" aria-label="الصور التالية">&#10095;</button>
+        </div>
+        <p class="buffet-hint">اسحب الصور للتنقل، واضغط على أي صورة لعرضها بحجم أكبر</p>
+      </section>
+
+      <div class="buffet-lightbox" id="buffet-lightbox" aria-hidden="true">
+        <button class="buffet-lightbox-close" type="button" aria-label="إغلاق الصورة">×</button>
+        <img src="" alt="" id="buffet-lightbox-image">
+      </div>
+
       <section class="services" id="services">
         <p class="eyebrow" data-i18n="servicesEyebrow">ما نقدمه</p>
         <h2 data-i18n="servicesHeading">خدماتنا</h2>
@@ -337,6 +367,16 @@
     <footer>
       <p data-i18n="footerText">© 2026 شركة الطباخ الماهر لخدمات الإعاشة. جميع الحقوق محفوظة.</p>
     </footer>
+
+
+    <a href="https://share.google/mtl7WTzxvQoWFN91m"
+       class="kitchen-location-float"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="اضغط هنا للوصول إلى موقع المطبخ">
+      <span class="kitchen-location-icon" aria-hidden="true">⌖</span>
+      <span>اضغط هنا للوصول إلى موقع المطبخ</span>
+    </a>
 
     <a href="https://wa.me/966557612821" class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا عبر واتساب">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="white">
@@ -1348,6 +1388,194 @@ html[data-theme="light"] .menu-toggle {
         .kitchen-arrow { flex-basis: 31px; width: 31px; height: 31px; font-size: 16px; }
       }
 
+
+      /* معرض البوفيهات */
+      .buffet-gallery {
+        padding: 85px 7%;
+        background: #090909;
+        text-align: center;
+        direction: rtl;
+      }
+      .buffet-gallery-header {
+        max-width: 760px;
+        margin: 0 auto 35px;
+      }
+      .buffet-gallery h2 {
+        color: var(--cream);
+        font-size: 36px;
+        font-weight: 900;
+        margin: 8px 0 12px;
+      }
+      .buffet-gallery-header > p:last-child {
+        color: var(--muted);
+        line-height: 2;
+        margin: 0;
+      }
+      .buffet-carousel {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .buffet-window {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        direction: ltr;
+        touch-action: pan-x;
+        padding: 10px 0 18px;
+      }
+      .buffet-window::-webkit-scrollbar { display: none; }
+      .buffet-track {
+        display: flex;
+        align-items: stretch;
+        gap: 18px;
+        width: max-content;
+        padding: 0 2px;
+      }
+      .buffet-slide {
+        flex: 0 0 min(36vw, 390px);
+        width: min(36vw, 390px);
+        aspect-ratio: 4 / 3;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid #d99a5370;
+        border-radius: 15px;
+        background: #17120d;
+        scroll-snap-align: center;
+        box-shadow: 0 12px 34px #0005;
+        cursor: zoom-in;
+      }
+      .buffet-slide img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .35s ease;
+      }
+      .buffet-slide:hover img { transform: scale(1.04); }
+      .buffet-arrow {
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--gold);
+        border-radius: 50%;
+        background: #211b14;
+        color: var(--gold);
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .buffet-arrow:hover { background: var(--gold); color: #17120d; }
+      .buffet-hint {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 8px 0 0;
+      }
+      .buffet-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 10020;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 35px;
+        background: rgba(0,0,0,.92);
+      }
+      .buffet-lightbox.active { display: flex; }
+      .buffet-lightbox img {
+        display: block;
+        max-width: min(94vw, 1200px);
+        max-height: 88vh;
+        object-fit: contain;
+        border: 1px solid #d99a5370;
+        border-radius: 10px;
+      }
+      .buffet-lightbox-close {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--gold);
+        border-radius: 50%;
+        background: #17120d;
+        color: var(--gold);
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      html[data-theme="light"] .buffet-gallery { background: #eee9df; }
+      html[data-theme="light"] .buffet-gallery h2 { color: #493827; }
+      html[data-theme="light"] .buffet-arrow {
+        background: #fff;
+        color: #805629;
+      }
+      @media (max-width: 750px) {
+        .buffet-gallery { padding: 55px 4%; }
+        .buffet-gallery h2 { font-size: 27px; }
+        .buffet-gallery-header > p:last-child { font-size: 13px; }
+        .buffet-carousel { gap: 6px; }
+        .buffet-arrow { flex-basis: 34px; width: 34px; height: 34px; font-size: 17px; }
+        .buffet-track { gap: 10px; }
+        .buffet-slide { flex-basis: 78vw; width: 78vw; border-radius: 10px; }
+        .buffet-lightbox { padding: 14px; }
+        .buffet-lightbox img { max-width: 96vw; max-height: 82vh; }
+        .kitchen-location-float {
+          left: 12px !important;
+          bottom: 18px !important;
+          max-width: calc(100vw - 100px);
+          padding: 10px 12px !important;
+          font-size: 10px !important;
+        }
+        .kitchen-location-icon { font-size: 17px !important; }
+      }
+
+      /* رابط موقع المطبخ العائم - مقابل زر الواتساب */
+      .kitchen-location-float {
+        position: fixed;
+        left: 22px;
+        bottom: 22px;
+        z-index: 9997;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        max-width: calc(100vw - 110px);
+        padding: 13px 17px;
+        border: 1px solid #d99a53;
+        border-radius: 50px;
+        background: #17120d;
+        color: #f3e7d2;
+        font-family: 'Cairo', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: 0 4px 18px #0006;
+        transition: .2s ease;
+      }
+      .kitchen-location-float:hover {
+        background: #d99a53;
+        color: #17120d;
+        transform: translateY(-2px);
+      }
+      .kitchen-location-icon {
+        color: #d99a53;
+        font-size: 21px;
+        line-height: 1;
+      }
+      .kitchen-location-float:hover .kitchen-location-icon { color: #17120d; }
+      html[data-theme="light"] .kitchen-location-float {
+        background: #fff;
+        color: #493827;
+        border-color: #a97837;
+      }
+      html[data-theme="light"] .kitchen-location-icon { color: #a97837; }
+
     </style>
 
     <script>
@@ -1547,6 +1775,51 @@ html[data-theme="light"] .menu-toggle {
       });
     }
   }
+</script>
+
+
+<script>
+  // معرض صور البوفيهات: أزرار التنقل والتكبير عند الضغط
+  const buffetWindow = document.querySelector(".buffet-window");
+  const buffetPrev = document.querySelector(".buffet-prev");
+  const buffetNext = document.querySelector(".buffet-next");
+  const buffetLightbox = document.getElementById("buffet-lightbox");
+  const buffetLightboxImage = document.getElementById("buffet-lightbox-image");
+  const buffetLightboxClose = document.querySelector(".buffet-lightbox-close");
+
+  function moveBuffetGallery(direction) {
+    if (!buffetWindow) return;
+    const slide = buffetWindow.querySelector(".buffet-slide");
+    const amount = slide ? slide.getBoundingClientRect().width + 18 : 340;
+    buffetWindow.scrollBy({ left: direction * amount, behavior: "smooth" });
+  }
+
+  buffetPrev?.addEventListener("click", () => moveBuffetGallery(-1));
+  buffetNext?.addEventListener("click", () => moveBuffetGallery(1));
+
+  document.querySelectorAll(".buffet-slide img").forEach((img) => {
+    img.addEventListener("click", () => {
+      buffetLightboxImage.src = img.src;
+      buffetLightboxImage.alt = img.alt;
+      buffetLightbox.classList.add("active");
+      buffetLightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    });
+  });
+
+  function closeBuffetLightbox() {
+    buffetLightbox?.classList.remove("active");
+    buffetLightbox?.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  buffetLightboxClose?.addEventListener("click", closeBuffetLightbox);
+  buffetLightbox?.addEventListener("click", (event) => {
+    if (event.target === buffetLightbox) closeBuffetLightbox();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeBuffetLightbox();
+  });
 </script>
 
 </body>
