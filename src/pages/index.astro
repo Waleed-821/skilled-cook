@@ -1576,6 +1576,17 @@ html[data-theme="light"] .menu-toggle {
       }
       html[data-theme="light"] .kitchen-location-icon { color: #a97837; }
 
+      @media (max-width: 750px) {
+        .kitchen-location-float {
+          left: 12px;
+          bottom: 18px;
+          max-width: calc(100vw - 100px);
+          padding: 10px 12px;
+          font-size: 10px;
+        }
+        .kitchen-location-icon { font-size: 17px; }
+      }
+
     </style>
 
     <script>
@@ -1588,31 +1599,34 @@ html[data-theme="light"] .menu-toggle {
   const sideMenu = document.getElementById("side-menu");
   const menuOverlay = document.getElementById("menu-overlay");
 
-  function openSideMenu() {
-    sideMenu.classList.add("active");
-    menuOverlay.classList.add("active");
-    menuToggle.setAttribute("aria-expanded", "true");
-    sideMenu.setAttribute("aria-hidden", "false");
+  // لا نشغّل أحداث القائمة إلا بعد التأكد من وجود عناصرها
+  if (menuToggle && menuClose && sideMenu && menuOverlay) {
+    function openSideMenu() {
+      sideMenu.classList.add("active");
+      menuOverlay.classList.add("active");
+      menuToggle.setAttribute("aria-expanded", "true");
+      sideMenu.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSideMenu() {
+      sideMenu.classList.remove("active");
+      menuOverlay.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+      sideMenu.setAttribute("aria-hidden", "true");
+    }
+
+    menuToggle.addEventListener("click", openSideMenu);
+    menuClose.addEventListener("click", closeSideMenu);
+    menuOverlay.addEventListener("click", closeSideMenu);
+
+    sideMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeSideMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeSideMenu();
+    });
   }
-
-  function closeSideMenu() {
-    sideMenu.classList.remove("active");
-    menuOverlay.classList.remove("active");
-    menuToggle.setAttribute("aria-expanded", "false");
-    sideMenu.setAttribute("aria-hidden", "true");
-  }
-
-  menuToggle.addEventListener("click", openSideMenu);
-  menuClose.addEventListener("click", closeSideMenu);
-  menuOverlay.addEventListener("click", closeSideMenu);
-
-  sideMenu.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", closeSideMenu);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeSideMenu();
-  });
 </script>
 
 <script>
@@ -1662,18 +1676,18 @@ html[data-theme="light"] .menu-toggle {
 
 
 <script>
-  const kitchenWindow = document.querySelector(".kitchen-carousel-window");
-  const kitchenTrack = document.querySelector(".kitchen-carousel-track");
-  const kitchenPrev = document.querySelector(".kitchen-arrow-prev");
-  const kitchenNext = document.querySelector(".kitchen-arrow-next");
-  const kitchenCaption = document.querySelector(".kitchen-caption");
+  const kitchenWindow = document.querySelector<HTMLElement>(".kitchen-carousel-window");
+  const kitchenTrack = document.querySelector<HTMLElement>(".kitchen-carousel-track");
+  const kitchenPrev = document.querySelector<HTMLButtonElement>(".kitchen-arrow-prev");
+  const kitchenNext = document.querySelector<HTMLButtonElement>(".kitchen-arrow-next");
+  const kitchenCaption = document.querySelector<HTMLElement>(".kitchen-caption");
 
   if (kitchenWindow && kitchenTrack && kitchenPrev && kitchenNext) {
-    const originalSlides = Array.from(kitchenTrack.children);
+    const originalSlides = Array.from(kitchenTrack.children) as HTMLElement[];
 
     if (originalSlides.length > 1) {
-      const firstClone = originalSlides[0].cloneNode(true);
-      const lastClone = originalSlides[originalSlides.length - 1].cloneNode(true);
+      const firstClone = originalSlides[0].cloneNode(true) as HTMLElement;
+      const lastClone = originalSlides[originalSlides.length - 1].cloneNode(true) as HTMLElement;
 
       firstClone.setAttribute("aria-hidden", "true");
       lastClone.setAttribute("aria-hidden", "true");
@@ -1682,11 +1696,12 @@ html[data-theme="light"] .menu-toggle {
       kitchenTrack.insertBefore(lastClone, originalSlides[0]);
 
       let currentSlide = 1;
-      let scrollTimer;
+      let scrollTimer: ReturnType<typeof window.setTimeout> | undefined;
 
-      const allSlides = () => Array.from(kitchenTrack.children);
+      const allSlides = (): HTMLElement[] =>
+        Array.from(kitchenTrack.children) as HTMLElement[];
 
-      const updateCaption = (index) => {
+      const updateCaption = (index: number): void => {
         const realIndex = Math.max(
           0,
           Math.min(index - 1, originalSlides.length - 1)
@@ -1699,7 +1714,10 @@ html[data-theme="light"] .menu-toggle {
         }
       };
 
-      const centerSlide = (index, behavior = "smooth") => {
+      const centerSlide = (
+        index: number,
+        behavior: ScrollBehavior = "smooth"
+      ): void => {
         const slide = allSlides()[index];
         if (!slide) return;
 
@@ -1707,13 +1725,10 @@ html[data-theme="light"] .menu-toggle {
           slide.offsetLeft -
           (kitchenWindow.clientWidth - slide.clientWidth) / 2;
 
-        kitchenWindow.scrollTo({
-          left,
-          behavior
-        });
+        kitchenWindow.scrollTo({ left, behavior });
       };
 
-      const goTo = (index) => {
+      const goTo = (index: number): void => {
         currentSlide = index;
         updateCaption(currentSlide);
         centerSlide(currentSlide);
@@ -1735,10 +1750,8 @@ html[data-theme="light"] .menu-toggle {
         let nearest = 0;
         let distance = Infinity;
 
-        slides.forEach((slide, index) => {
-          const slideCenter =
-            slide.offsetLeft + slide.clientWidth / 2;
-
+        slides.forEach((slide: HTMLElement, index: number) => {
+          const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
           const nextDistance = Math.abs(slideCenter - center);
 
           if (nextDistance < distance) {
@@ -1751,7 +1764,7 @@ html[data-theme="light"] .menu-toggle {
         updateCaption(currentSlide);
 
         if (nearest === 0 || nearest === slides.length - 1) {
-          clearTimeout(scrollTimer);
+          if (scrollTimer !== undefined) clearTimeout(scrollTimer);
 
           scrollTimer = window.setTimeout(() => {
             const realIndex =
@@ -1780,25 +1793,29 @@ html[data-theme="light"] .menu-toggle {
 
 <script>
   // معرض صور البوفيهات: أزرار التنقل والتكبير عند الضغط
-  const buffetWindow = document.querySelector(".buffet-window");
-  const buffetPrev = document.querySelector(".buffet-prev");
-  const buffetNext = document.querySelector(".buffet-next");
+  const buffetWindow = document.querySelector<HTMLElement>(".buffet-window");
+  const buffetPrev = document.querySelector<HTMLButtonElement>(".buffet-prev");
+  const buffetNext = document.querySelector<HTMLButtonElement>(".buffet-next");
   const buffetLightbox = document.getElementById("buffet-lightbox");
-  const buffetLightboxImage = document.getElementById("buffet-lightbox-image");
-  const buffetLightboxClose = document.querySelector(".buffet-lightbox-close");
+  const buffetLightboxImage = document.getElementById("buffet-lightbox-image") as HTMLImageElement | null;
+  const buffetLightboxClose = document.querySelector<HTMLButtonElement>(".buffet-lightbox-close");
 
-  function moveBuffetGallery(direction) {
+  function moveBuffetGallery(direction: number): void {
     if (!buffetWindow) return;
-    const slide = buffetWindow.querySelector(".buffet-slide");
+
+    const slide = buffetWindow.querySelector<HTMLElement>(".buffet-slide");
     const amount = slide ? slide.getBoundingClientRect().width + 18 : 340;
+
     buffetWindow.scrollBy({ left: direction * amount, behavior: "smooth" });
   }
 
   buffetPrev?.addEventListener("click", () => moveBuffetGallery(-1));
   buffetNext?.addEventListener("click", () => moveBuffetGallery(1));
 
-  document.querySelectorAll(".buffet-slide img").forEach((img) => {
+  document.querySelectorAll<HTMLImageElement>(".buffet-slide img").forEach((img) => {
     img.addEventListener("click", () => {
+      if (!buffetLightboxImage || !buffetLightbox) return;
+
       buffetLightboxImage.src = img.src;
       buffetLightboxImage.alt = img.alt;
       buffetLightbox.classList.add("active");
@@ -1807,17 +1824,18 @@ html[data-theme="light"] .menu-toggle {
     });
   });
 
-  function closeBuffetLightbox() {
+  function closeBuffetLightbox(): void {
     buffetLightbox?.classList.remove("active");
     buffetLightbox?.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
   }
 
   buffetLightboxClose?.addEventListener("click", closeBuffetLightbox);
-  buffetLightbox?.addEventListener("click", (event) => {
+  buffetLightbox?.addEventListener("click", (event: MouseEvent) => {
     if (event.target === buffetLightbox) closeBuffetLightbox();
   });
-  document.addEventListener("keydown", (event) => {
+
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.key === "Escape") closeBuffetLightbox();
   });
 </script>
